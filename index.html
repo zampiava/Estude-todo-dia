@@ -49,6 +49,8 @@ li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:str
 .play{flex:none;width:34px;height:34px;border-radius:50%;background:var(--blue);display:grid;place-items:center}
 .play::before{content:"";border-left:11px solid var(--bg);border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
 .v small{display:block;color:var(--mut);font-size:13px}
+.v .tx{flex:1}
+.go{flex:none;font-size:13px;font-weight:700;color:var(--blue);border:1px solid var(--line);border-radius:99px;padding:5px 11px}
 .ok{font-weight:700;font-size:14px;font-family:inherit;min-width:92px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0 10px}
 .ok[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
 table{width:100%;border-collapse:collapse;margin-top:10px;text-align:center}
@@ -213,17 +215,21 @@ function render(){
   $('hojeChips').innerHTML=hj.map(id=>'<a class="chip" href="#m-'+id+'">'+esc(nome(id))+'</a>').join('');
   const ord=[...A.mats].sort((a,b)=>(hj.includes(b.id)?1:0)-(hj.includes(a.id)?1:0));
   $('materias').innerHTML=ord.map(m=>'<section class="mat'+(hj.includes(m.id)?' hoje':'')+'" id="m-'+m.id+'"><h3>'+esc(m.nome)+'</h3><p class="info">'+esc(m.info)+'</p><ul>'+
-    m.v.map(([id,t,c])=>{const on=!!S.done[id];return '<li><a class="v" href="'+esc(url(id))+'" target="_blank" rel="noopener"><span class="play"></span><span>'+esc(t)+'<small>'+esc(c)+'</small></span></a><button class="ok" data-id="'+esc(id)+'" aria-pressed="'+on+'">'+(on?'✓ Estudei':'Estudei +10')+'</button></li>'}).join('')+'</ul></section>').join('');
+    m.v.map(([id,t,c])=>{const on=!!S.done[id];return '<li><a class="v" href="'+esc(url(id))+'" target="_blank" rel="noopener"><span class="play"></span><span class="tx">'+esc(t)+'<small>'+esc(c)+'</small></span><span class="go">'+(on?'Continuar':'Assistir')+'</span></a><button class="ok" data-id="'+esc(id)+'" aria-pressed="'+on+'">'+(on?'✓ Estudei':'Estudei +10')+'</button></li>'}).join('')+'</ul></section>').join('');
   $('crono').innerHTML=A.crono.map(([d,ids],i)=>'<tr'+(i===DOW?' class="hj"':'')+'><td>'+d+'</td><td>'+ids.map(nome).map(esc).join(' · ')+'</td></tr>').join('');
   $('nota').textContent=A.nota+' Rascunho: seus pontos ficam guardados neste aparelho.';
   stats();
 }
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
 $('materias').addEventListener('click',e=>{
+  const a=e.target.closest('a.v');
+  if(a){e.preventDefault();const w=window.open(a.href,'_blank');if(w)w.opener=null;else location.href=a.href;return}
   const b=e.target.closest('.ok');if(!b)return;const id=b.dataset.id;
   if(S.done[id]){delete S.done[id];toast('Desmarcado')}else{S.done[id]=HOJE;const c=calc();toast(c.hj===META?'Meta do dia batida! +20 de bônus':'+10 pontos')}
   save();render();
 });
+addEventListener('pageshow',render);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 $('t-prf').onclick=()=>{S.aba='prf';save();render();scrollTo(0,0)};
 $('t-prog').onclick=()=>{S.aba='prog';save();render();scrollTo(0,0)};
 $('dia').textContent=hoje.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
