@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estude Todo Dia</title>
@@ -223,7 +224,7 @@ function render(){
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
 $('materias').addEventListener('click',e=>{
   const a=e.target.closest('a.v');
-  if(a){e.preventDefault();const w=window.open(a.href,'_blank');if(w)w.opener=null;else location.href=a.href;return}
+  if(a){e.preventDefault();const cel=matchMedia('(pointer:coarse)').matches||navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(cel){location.assign(a.href);return}const w=window.open(a.href,'_blank');if(w)w.opener=null;else location.assign(a.href);return}
   const b=e.target.closest('.ok');if(!b)return;const id=b.dataset.id;
   if(S.done[id]){delete S.done[id];toast('Desmarcado')}else{S.done[id]=HOJE;const c=calc();toast(c.hj===META?'Meta do dia batida! +20 de bônus':'+10 pontos')}
   save();render();
