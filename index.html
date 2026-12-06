@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estude Todo Dia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: limpo, direto, motivador; um caderno branco de quem estuda todo dia
+   IDEA: a ficha de estudos de concurseiro: matérias, vídeos, check do que foi feito
+   PICTURE: o próprio painel do dia (pontos, sequência, meta) seguido da lista de vídeos
+   COLOUR and TYPE: branco total, tinta quase preta, azul PRF #0b2a5b, amarelo #f5c400 só nos pontos; Schibsted Grotesk
+   LAYOUT: tudo centralizado numa coluna de 760px; abas no topo, painel, hoje, matérias, cronograma */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111315);--ink:light-dark(#121417,#eef0f3);--mut:light-dark(#5d636b,#a3a9b1);--line:light-dark(#e7e9ec,#2a2e33);--soft:light-dark(#f6f7f9,#1a1d21);--blue:light-dark(#0b2a5b,#8fb3ff);--yel:#f5c400;--ok:light-dark(#137a3a,#5fd38d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px) 64px;text-align:center}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px}
+.tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.tab{font-weight:700;font-size:15px;line-height:1;font-family:inherit;padding:13px 22px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tab[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+:root[data-theme=dark] .tab[aria-selected=true]{color:#0b1220}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tab[aria-selected=true]{color:#0b1220}}
+button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:28px 0 8px;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;margin:40px 0 6px}
+.frase{font-size:18px;color:var(--mut);max-width:560px;margin:0 auto 20px;text-wrap:balance}
+.dia{font-size:14px;color:var(--mut);margin-top:22px;text-transform:capitalize}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 10px}
+.stat{background:var(--soft);border-radius:16px;padding:16px 8px}
+.stat b{display:block;font-size:clamp(26px,6vw,36px);line-height:1.1}
+.stat span{font-size:13px;color:var(--mut)}
+.stat.pts b{color:var(--ink)}.stat.pts b::after{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--yel);margin-left:6px;vertical-align:middle}
+.meta{height:12px;background:var(--soft);border-radius:99px;overflow:hidden;margin:6px auto 4px;max-width:520px}
+.meta i{display:block;height:100%;background:var(--yel);width:0;transition:width .4s}
+.cer{font-size:14px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.chip{background:var(--soft);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:500;color:var(--ink);text-decoration:none}
+.mat{margin-top:34px;border-top:1px solid var(--line);padding-top:22px}
+.mat h3{font-size:20px;margin:0}
+.mat .info{font-size:14px;color:var(--mut);margin:4px auto 12px;max-width:600px}
+.mat.hoje h3::after{content:"hoje";font-size:12px;font-weight:700;background:var(--yel);color:#121417;border-radius:99px;padding:3px 9px;margin-left:8px;vertical-align:middle}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;text-align:left}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+.v{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none;min-height:56px}
+.v:hover{border-color:var(--blue)}
+.play{flex:none;width:34px;height:34px;border-radius:50%;background:var(--blue);display:grid;place-items:center}
+.play::before{content:"";border-left:11px solid var(--bg);border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+.v small{display:block;color:var(--mut);font-size:13px}
+.ok{font-weight:700;font-size:14px;font-family:inherit;min-width:92px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0 10px}
+.ok[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+table{width:100%;border-collapse:collapse;margin-top:10px;text-align:center}
+td{border-top:1px solid var(--line);padding:12px 6px;font-size:15px}
+td:first-child{font-weight:700;width:7em}
+tr.hj td{background:var(--soft)}
+.nota{font-size:13px;color:var(--mut);margin-top:40px}
+.nota a{color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:600px){li{grid-template-columns:1fr}.ok{min-height:44px}td{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.meta i,.toast{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="tabs" role="tablist">
+  <button class="tab" role="tab" id="t-prf" aria-selected="true">PRF</button>
+  <button class="tab" role="tab" id="t-prog" aria-selected="false">Programação</button>
+</div></header>
+<main class="wrap">
+  <div class="dia" id="dia"></div>
+  <h1 id="titulo">Rumo à PRF</h1>
+  <p class="frase" id="frase"></p>
+  <div class="stats">
+    <div class="stat pts"><b id="pts">0</b><span>pontos</span></div>
+    <div class="stat"><b id="seq">0</b><span>dias seguidos</span></div>
+    <div class="stat"><b id="hj">0/3</b><span>meta de hoje</span></div>
+  </div>
+  <div class="meta"><i id="barra"></i></div>
+  <div class="cer" id="cer"></div>
+
+  <h2>Hoje no seu programa</h2>
+  <div class="chips" id="hojeChips"></div>
+
+  <div id="materias"></div>
+
+  <h2>Cronograma da semana</h2>
+  <table id="crono"></table>
+
+  <p class="nota" id="nota"></p>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+{
+const Y=id=>'https://www.youtube.com/watch?v='+id, P=id=>'https://www.youtube.com/playlist?list='+id;
+const FRASES=[
+ "Uma aula por dia vence qualquer maratona de véspera.",
+ "A farda azul é conquistada no dia em que ninguém está olhando.",
+ "Hoje você treina o cérebro como treina o corpo: com repetição.",
+ "Não precisa estudar muito hoje. Precisa estudar hoje.",
+ "Cada vídeo concluído é uma questão a mais no gabarito.",
+ "Disciplina é escolher o que você quer mais em vez do que quer agora.",
+ "O concorrente também está cansado. A diferença é quem senta e estuda."];
+const AREAS={
+prf:{titulo:"Rumo à PRF",
+ nota:'Matérias e pesos do último edital da PRF (2021, banca Cebraspe). O novo concurso foi solicitado e ainda não tem edital; quando sair, a lista é atualizada.',
+ crono:[["Domingo",["etica","geo","ing"]],["Segunda",["tran","port"]],["Terça",["const","rlm"]],["Quarta",["tran","info"]],["Quinta",["penal","proc"]],["Sexta",["adm","fis"]],["Sábado",["tran","dh","leg"]]],
+ mats:[
+ {id:"tran",nome:"Legislação de Trânsito",info:"Bloco II · 30 questões · CTB, Lei 14.071/2020 e resoluções do CONTRAN",v:[
+  ["ldM9yaJs_bI","Legislação de Trânsito para a PRF","Pedro Canezin · AlfaCon"],
+  ["nooVK_zJiWo","Aula completa de Legislação de Trânsito","Concurso PRF"],
+  ["yMTs1D6DleM","CTB Aula 05: CONTRAN e CETRAN","Legislação de Trânsito"],
+  ["YjnQegetL-o","Crimes de Trânsito I (Lei 9.503/97)","Legislação de Trânsito"]]},
+ {id:"port",nome:"Língua Portuguesa",info:"Bloco I · interpretação, ortografia, coesão, concordância, regência, crase",v:[
+  ["DvDXfVkpatM","Interpretação de texto na banca Cebraspe","INSS, PF e PRF"],
+  ["hyLFIls7k8E","Português para PF e PRF (Cebraspe)","Aula completa"],
+  ["0HDV0L77sXg","Português em questões Cebraspe","Prof. Carlos Eduardo"]]},
+ {id:"rlm",nome:"Raciocínio Lógico-Matemático",info:"Bloco I · porcentagem, proporção, sequências, estatística, geometria",v:[
+  ["PnDtGAe9OBw","RLM para a PRF: Aula 01","Prof. Márcio Hiert"],
+  ["z6MVcxOZXtE","Conjuntos para PF e PRF","Aula gratuita"],
+  ["KSsSGR8euu4","Temas quentes PRF: Raciocínio Lógico","Revisão"]]},
+ {id:"info",nome:"Informática",info:"Bloco I · internet, Windows, nuvem, IA, segurança da informação",v:[
+  ["fyJ4SSkvM78","Informática para a PRF","João Paulo · AlfaCon"],
+  ["3Co2cv-5tV4","O que mais caiu nas provas da PRF (Informática)","Pré-edital"],
+  ["CKdpHHeL_ts","Mega revisão de Informática PRF","Revisão"]]},
+ {id:"fis",nome:"Física",info:"Bloco I · cinemática, leis de Newton, energia, colisões",v:[
+  ["k99Y89j-vmQ","Física para a PRF: Cinemática Escalar","Caio Fábio · AlfaCon"],
+  ["g-WAytqxNJg","Física para a PRF (aula ao vivo)","Caio Fábio · AlfaCon"],
+  ["GICxivtNYBk","Física PRF Aula 09: Queda livre","Cinemática escalar"]]},
+ {id:"const",nome:"Direito Constitucional",info:"Bloco III · direitos fundamentais, Poder Executivo, segurança pública (art. 144)",v:[
+  ["xmAOufZcaBA","Poder Constituinte: revisão geral","Pré-edital PRF"],
+  ["lfZm_6bQGz4","Direito Constitucional para a PRF","Curso intensivo · AlfaCon"],
+  ["UhD-bTAOGYc","Concurso PRF: Direito Constitucional","Aula"]]},
+ {id:"adm",nome:"Direito Administrativo",info:"Bloco III · atos, poderes, agentes públicos (Lei 8.112), responsabilidade do Estado",v:[
+  ["2HJpp3G2K2Y","Poder de polícia no Cebraspe","Pré-edital PRF"],
+  ["KP5ss4bprck","Como estudar Direito Administrativo com questões","Concurso PRF"]]},
+ {id:"penal",nome:"Direito Penal",info:"Bloco III · tipicidade, ilicitude, culpabilidade, crimes contra pessoa, patrimônio e Administração",v:[
+  ["loVy2y33AJU","Direito Penal para a PRF","Rafael Medeiros · AlfaCon"],
+  ["2fjq_Bc91bI","Crimes contra a Administração Pública","Pré-edital PRF"],
+  ["jjhbUh4MEFQ","Concurso PRF: aula de Direito Penal","Aula"]]},
+ {id:"proc",nome:"Direito Processual Penal",info:"Bloco III · ação penal, prova, busca e apreensão, prisão em flagrante",v:[
+  ["PnsVV4CAZY8","Procedimentos investigativos","Concurso PRF"],
+  ["_hP6bxpjdt0","Prisão em flagrante (parte 1)","Processual Penal"],
+  ["OYEMyKrzxfM","Como estudar Processual Penal para a PRF","Plano de estudos"]]},
+ {id:"leg",nome:"Legislação Especial",info:"Bloco III · hediondos, tortura, drogas, armas, abuso de autoridade",v:[
+  ["QXWdwrC1dE8","Legislação Penal Especial para a PRF","AlfaCon"],
+  ["HH0s7BZoAFA","Legislação Penal Especial do zero: Aula 01","Prof. Antônio Pequeno"],
+  ["i5lcZyzzP_k","Lei de Drogas (Lei 11.343/06)","Aula gratuita"]]},
+ {id:"dh",nome:"Direitos Humanos",info:"Bloco III · Constituição, Declaração Universal, Convenção Americana",v:[
+  ["nAVjxi6Ks3w","Direitos Humanos para a PRF","Nilton Matos · AlfaCon"],
+  ["fcFCpPLCLKE","Concurso PRF: aula de Direitos Humanos","Aula"],
+  ["JtiFe97HxuI","Bateria de questões: Direitos Humanos","Prof. Ricardo Torques"]]},
+ {id:"etica",nome:"Ética e Cidadania",info:"Bloco I · ética pública, Código de Ética do Servidor, acesso à informação",v:[
+  ["R5qG-ZqczkQ","Ética e Cidadania para a PRF","Teoria e exercícios"],
+  ["Rc0OQl3lw2A","Aula de Ética para a PRF","Maratona · AlfaCon"]]},
+ {id:"geo",nome:"Geopolítica",info:"Bloco I · território, urbanização, transportes, biomas",v:[
+  ["UwppxOs_WDs","Geopolítica para a PRF","Italo Trigueiro · AlfaCon"],
+  ["rlhlSWiZJP0","Urbanização brasileira","Aula gratuita"],
+  ["btEEogItU9I","Aulão de Geopolítica brasileira","Especial PRF"]]},
+ {id:"ing",nome:"Língua Inglesa",info:"Bloco I · compreensão de texto (ou Espanhol, à escolha)",v:[
+  ["ekJ6L5QHgk4","Aula de Língua Inglesa para a PRF","AlfaCon"],
+  ["_Gv-fAZTED8","Questões de Inglês Cebraspe","Concurso PRF"]]}
+ ]},
+prog:{titulo:"Programação e IA",
+ nota:'Comece por Python; IA e agentes ficam mais fáceis depois do básico.',
+ crono:[["Domingo",["proj"]],["Segunda",["py"]],["Terça",["ia"]],["Quarta",["py"]],["Quinta",["ag"]],["Sexta",["py"]],["Sábado",["ia","ag"]]],
+ mats:[
+ {id:"py",nome:"Python",info:"Do zero: variáveis, condições, laços, funções e orientação a objetos",v:[
+  ["S9uPNppGsGo","Curso Python #01: Seja um programador","Gustavo Guanabara · Curso em Vídeo"],
+  ["4p7axLXXBGU","Aprenda Python em 10 minutos","Hashtag Programação"],
+  ["8mei6uVttho","Introdução a Algoritmos","Gustavo Guanabara · Curso em Vídeo"],
+  ["p:PLHz_AreHm4dm6wYOIW20Nyg12TAjmMGT-","Exercícios de Python 3 (playlist)","Curso em Vídeo"],
+  ["p:PLHz_AreHm4dn_RXXoa3Ameh77f95Hgwv3","Python POO: orientação a objetos (playlist)","Curso em Vídeo"]]},
+ {id:"ia",nome:"Inteligência Artificial",info:"O que é IA, machine learning, LLMs e RAG",v:[
+  ["WT7HEAaAB74","Entenda o que é Inteligência Artificial","Explicação simples"],
+  ["GSL03qvi1QE","Diferença entre IA, Machine Learning, Deep Learning e Data Science","Aula"],
+  ["UOFat72ZV98","O universo do Machine Learning (Aula 1)","Aula"],
+  ["l8oUj__QMaU","AI Engineering do zero: LLM e RAG","Aula longa"]]},
+ {id:"ag",nome:"Agentes de IA",info:"Agentes que pensam, usam ferramentas e trabalham juntos, em Python",v:[
+  ["hR-psMHCI90","Criando um agente de IA do zero em Python","Tutorial"],
+  ["RT4WYDq2ZkU","Agentes de IA que executam ferramentas sozinhos","Python"],
+  ["s0w5OUJgooM","Como coordenar múltiplos agentes de IA","Série Agentes Inteligentes #9"]]},
+ {id:"proj",nome:"Projeto da semana",info:"Domingo: junte o que aprendeu num programa seu, mesmo pequeno",v:[
+  ["40HwsPoocKs","Python na prática: 43 exercícios resolvidos","Passo a passo"]]}
+ ]}};
+const K='estudo-v1';
+let S={done:{},aba:'prf'};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const hoje=new Date(), ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const HOJE=ds(hoje), DOW=hoje.getDay(), META=3;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const url=id=>id.startsWith('p:')?P(id.slice(2)):Y(id);
+function calc(){
+  const dias={};for(const d of Object.values(S.done))dias[d]=(dias[d]||0)+1;
+  let pts=Object.keys(S.done).length*10;for(const n of Object.values(dias))if(n>=META)pts+=20;
+  let seq=0,d=new Date(hoje);if(!dias[ds(d)])d.setDate(d.getDate()-1);
+  while(dias[ds(d)]){seq++;d.setDate(d.getDate()-1)}
+  return{pts,seq,hj:dias[HOJE]||0};
+}
+function stats(){
+  const c=calc();$('pts').textContent=c.pts;$('seq').textContent=c.seq;$('hj').textContent=Math.min(c.hj,META)+'/'+META;
+  $('barra').style.width=Math.min(100,c.hj/META*100)+'%';
+  const nv=Math.floor(c.pts/100)+1;$('cer').textContent='Cérebro nível '+nv+' · faltam '+(nv*100-c.pts)+' pontos para o próximo';
+}
+function render(){
+  const A=AREAS[S.aba];
+  $('t-prf').setAttribute('aria-selected',S.aba==='prf');$('t-prog').setAttribute('aria-selected',S.aba==='prog');
+  $('titulo').textContent=A.titulo;
+  const hj=A.crono[DOW][1], nome=id=>A.mats.find(m=>m.id===id).nome;
+  $('hojeChips').innerHTML=hj.map(id=>'<a class="chip" href="#m-'+id+'">'+esc(nome(id))+'</a>').join('');
+  const ord=[...A.mats].sort((a,b)=>(hj.includes(b.id)?1:0)-(hj.includes(a.id)?1:0));
+  $('materias').innerHTML=ord.map(m=>'<section class="mat'+(hj.includes(m.id)?' hoje':'')+'" id="m-'+m.id+'"><h3>'+esc(m.nome)+'</h3><p class="info">'+esc(m.info)+'</p><ul>'+
+    m.v.map(([id,t,c])=>{const on=!!S.done[id];return '<li><a class="v" href="'+esc(url(id))+'" target="_blank" rel="noopener"><span class="play"></span><span>'+esc(t)+'<small>'+esc(c)+'</small></span></a><button class="ok" data-id="'+esc(id)+'" aria-pressed="'+on+'">'+(on?'✓ Estudei':'Estudei +10')+'</button></li>'}).join('')+'</ul></section>').join('');
+  $('crono').innerHTML=A.crono.map(([d,ids],i)=>'<tr'+(i===DOW?' class="hj"':'')+'><td>'+d+'</td><td>'+ids.map(nome).map(esc).join(' · ')+'</td></tr>').join('');
+  $('nota').textContent=A.nota+' Rascunho: seus pontos ficam guardados neste aparelho.';
+  stats();
+}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
+$('materias').addEventListener('click',e=>{
+  const b=e.target.closest('.ok');if(!b)return;const id=b.dataset.id;
+  if(S.done[id]){delete S.done[id];toast('Desmarcado')}else{S.done[id]=HOJE;const c=calc();toast(c.hj===META?'Meta do dia batida! +20 de bônus':'+10 pontos')}
+  save();render();
+});
+$('t-prf').onclick=()=>{S.aba='prf';save();render();scrollTo(0,0)};
+$('t-prog').onclick=()=>{S.aba='prog';save();render();scrollTo(0,0)};
+$('dia').textContent=hoje.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+$('frase').textContent=FRASES[Math.floor(hoje/864e5)%FRASES.length];
+render();
+}
+</script>
+</body>
+</html>
